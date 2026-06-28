@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Secure Resume Snapshot Vault</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-900 text-gray-100 min-h-screen flex flex-col">
+
+    <header class="bg-gray-800 p-4 shadow-md text-center border-b border-gray-700">
+        <h1 class="text-2xl font-bold text-blue-400">🔒 Secure Resume Snapshot Vault</h1>
+        <p class="text-sm text-gray-400">Enter details, view live markdown preview, and archive securely to Cloud Vault</p>
+    </header>
+
+    <main class="flex-1 flex flex-col md:flex-row p-4 gap-4 overflow-hidden">
+        
+        <section class="w-full md:w-1/2 bg-gray-800 p-4 rounded-lg shadow flex flex-col gap-4 overflow-y-auto">
+            <h2 class="text-lg font-semibold text-gray-300 border-b border-gray-700 pb-2">📋 Personal & Professional Details</h2>
+            
+            <div>
+                <label class="block text-sm font-medium text-gray-400 mb-1">Full Name</label>
+                <input type="text" id="fullName" placeholder="e.g. Keshara Roshaka" class="w-full bg-gray-700 p-2 rounded border border-gray-600 focus:outline-none focus:border-blue-500">
+            </div>
+
+            <div>
+                <label class="block text-sm font-medium text-gray-400 mb-1">Professional Title</label>
+                <input type="text" id="title" placeholder="e.g. Computer Science Undergraduate" class="w-full bg-gray-700 p-2 rounded border border-gray-600 focus:outline-none focus:border-blue-500">
+            </div>
+
+            <div class="grid grid-cols-2 gap-2">
+                <div>
+                    <label class="block text-sm font-medium text-gray-400 mb-1">Email</label>
+                    <input type="email" id="email" placeholder="kesh@example.com" class="w-full bg-gray-700 p-2 rounded border border-gray-600 focus:outline-none focus:border-blue-500">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-400 mb-1">GitHub Username</label>
+                    <input type="text" id="github" placeholder="KeshRD" class="w-full bg-gray-700 p-2 rounded border border-gray-600 focus:outline-none focus:border-blue-500">
+                </div>
+            </div>
+
+            <div>
+                <label class="block text-sm font-medium text-gray-400 mb-1">Technical Skills (කොමා වලින් වෙන් කරලා දාන්න)</label>
+                <input type="text" id="skills" placeholder="Node.js, Docker, Git, Express.js" class="w-full bg-gray-700 p-2 rounded border border-gray-600 focus:outline-none focus:border-blue-500">
+            </div>
+
+            <div>
+                <label class="block text-sm font-medium text-gray-400 mb-1">Project Description (මොනවද කරපු වැඩ)</label>
+                <textarea id="project" rows="4" placeholder="Built an automated system using Puppeteer and Supabase..." class="w-full bg-gray-700 p-2 rounded border border-gray-600 focus:outline-none focus:border-blue-500"></textarea>
+            </div>
+
+            <button id="generateBtn" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-4 rounded transition duration-200 mt-2 shadow-lg">
+                🚀 Generate & Vault PDF Snapshot
+            </button>
+
+            <div id="resultContainer" class="hidden bg-gray-700 p-4 rounded text-center border border-dashed border-blue-500">
+                <p id="statusText" class="text-sm font-medium text-yellow-400 mb-2">Processing compilation...</p>
+                <a id="downloadLink" href="#" target="_blank" class="hidden bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-4 rounded text-sm inline-block transition">
+                    📥 Download Secure PDF (Expires in 15m)
+                </a>
+            </div>
+        </section>
+
+        <section class="w-full md:w-1/2 bg-gray-800 p-4 rounded-lg shadow flex flex-col">
+            <h2 class="text-lg font-semibold text-gray-300 border-b border-gray-700 pb-2 mb-2">👁️ Live Markdown Raw Preview</h2>
+            <pre id="previewArea" class="flex-1 bg-gray-950 p-4 rounded border border-gray-700 font-mono text-sm text-green-400 overflow-y-auto whitespace-pre-wrap"></pre>
+        </section>
+
+    </main>
+
+    <script src="script.js"></script>
+</body>
+</html>
