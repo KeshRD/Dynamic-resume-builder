@@ -1,0 +1,148 @@
+import express from 'express';
+import cors from 'cors';
+import { marked } from 'marked';
+import puppeteer from 'puppeteer';
+import { createClient } from '@supabase/supabase-js';
+import dotenv from 'dotenv';
+import crypto from 'crypto';
+
+// .env ෆයිල් එක කියවන්න
+dotenv.config();
+
+const app = express();
+const PORT = process.env.PORT || 7860;
+
+// Middleware සෙට් කිරීම
+app.use(cors());
+app.use(express.json());
+
+// Supabase Client එක Initialize කිරීම
+const supabase = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_KEY);
+
+// Executive CSS Layout Styling (Print optimized)
+const resumeStyles = `
+<style>
+  body {
+    font-family: 'Arial', sans-serif;
+    color: #333;
+    line-height: 1.5;
+    padding: 40px;
+    max-width: 800px;
+    margin: 0 auto;
+  }
+  h1 { font-size: 28px; color: #1a365d; margin-bottom: 5px; text-transform: uppercase; border-bottom: 2px solid #2b6cb0; padding-bottom: 10px; }
+  h2 { font-size: 20px; color: #2b6cb0; margin-top: 25px; margin-bottom: 10px; text-transform: uppercase; border-bottom: 1px solid #e2e8f0; padding-bottom: 5px; }
+  h3 { font-size: 16px; color: #4a5568; margin-top: 15px; margin-bottom: 5px; }
+  p { margin: 0 0 10px 0; }
+  ul { margin: 0 0 15px 0; padding-left: 20px; }
+  li { margin-bottom: 5px; }
+  hr { border: 0; border-top: 1px solid #e2e8f0; margin: 20px 0; }
+  @media print {
+    body { padding: 0; margin: 0; }
+    h1, h2, h3 { page-break-after: avoid; }
+  }
+</style>
+`;
+
+// Health Check Endpoint
+app.get('/', (req, res) => {
+  res.json({ status: "active", message: "Secure Markdown-to-PDF Snapshot Vault Engine running smoothly." });
+});
+
+// Primary Core Endpoint: PDF Generation & Vault Upload
+app.post('/api/v1/vault/generate-pdf', async (req, res) => {
+  const { markdownContent } = req.body;
+
+  if (!markdownContent) {
+    return res.status(400).json({ error: "Validation Failed: 'markdownContent' field is strictly required." });
+  }
+
+  let browser = null;
+
+  try {
+    // 1. Markdown එක HTML බවට හරවන්න
+    const rawHtml = await marked.parse(markdownContent);
+    const completeHtmlPage = `<!DOCTYPE html><html><head><meta charset="utf-8">${resumeStyles}</head><body>${rawHtml}</body></html>`;
+
+    // 2. Puppeteer (Headless Chrome) පණගන්වන්න
+    // Hugging Face/Docker පරිසරයට ගැලපෙන විදිහට arguments ටික සෙට් කරලා තියෙන්නේ
+    browser = await puppeteer.launch({
+      headless: 'new',
+      executablePath: 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe', // Windows Chrome path, adjust if needed
+      args: [
+        '--no-sandbox',
+        '--disable-setuid-sandbox',
+        '--disable-dev-shm-usage',
+        '--disable-gpu'
+      ]
+    });
+
+    const page = await browser.newPage();
+    
+    // HTML content එක බ්‍රවුසර් එකට ඇතුල් කරන්න
+    await page.setContent(completeHtmlPage, { waitUntil: 'networkidle0' });
+
+    // CSS/Fonts ලෝඩ් වෙනකම් පොඩි වෙලාවක් ඉන්න
+    await page.evaluateHandle('document.fonts.ready');
+
+    // සිරාවටම A4 Size එකට Print-ready PDF එකක් බෆර් එකකට (Memory) ගන්න
+    const pdfBuffer = await page.pdf({
+      format: 'A4',
+      printBackground: true,
+      margin: { top: '0.4in', right: '0.4in', bottom: '0.4in', left: '0.4in' }
+    });
+
+    // බ්‍රවුසර් එක වහන්න
+    await browser.close();
+    browser = null;
+
+    // 3. හැදුණු PDF එකට Unique File Name එකක් හදන්න (Security)
+    const uniqueId = crypto.randomBytes(16).toString('hex');
+    const fileName = `resume_${uniqueId}.pdf`;
+
+    // 4. Supabase Cloud Storage එකට PDF එක push කරන්න
+    const { data: uploadData, error: uploadError } = await supabase.storage
+      .from(process.env.BUCKET_NAME)
+      .upload(fileName, pdfBuffer, {
+        contentType: 'application/pdf',
+        upsert: true
+      });
+
+    if (uploadError) {
+      console.error("Supabase Upload Error:", uploadError);
+      return res.status(500).json({ error: "Cloud Vault Upload Failed.", details: uploadError.message });
+    }
+
+    // 5. ⚠️ Security Magic: බාල්දිය Private නිසා, විනාඩි 5කින් Expire වෙන ආරක්ෂිත Signed URL එකක් ජෙනරේට් කරන්න
+    const { data: signedUrlData, error: signedUrlError } = await supabase.storage
+      .from(process.env.BUCKET_NAME)
+      .createSignedUrl(fileName, 300); // 300 seconds = 5 minutes
+
+    if (signedUrlError) {
+      console.error("Signed URL Generation Error:", signedUrlError);
+      return res.status(500).json({ error: "Failed to generate secure snapshot token access.", details: signedUrlError.message });
+    }
+
+    // 6. සාර්ථක ප්‍රතිඵලය යූසර්ට රිටර්න් කරන්න
+    return res.status(200).json({
+      success: true,
+      message: "Snapshot securely archived in cloud vault.",
+      fileName: fileName,
+      downloadUrl: signedUrlData.signedUrl,
+      expiresIn: "15 minutes"
+    });
+
+  } catch (error) {
+    console.error("Internal Server Crash Error:", error);
+    
+    // වැරදීමක් වුණොත් බ්‍රවුසර් එක ක්‍රෑෂ් නොවී වහන්න
+    if (browser) await browser.close();
+    
+    return res.status(500).json({ error: "Critical internal system compile error.", details: error.message });
+  }
+});
+
+// සර්වර් එක ස්ටාර්ට් කිරීම
+app.listen(PORT, () => {
+  console.log(`🚀 Vault Engine Service successfully bound and listening on http://localhost:${PORT}`);
+});
