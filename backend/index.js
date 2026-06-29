@@ -28,10 +28,11 @@ const limiter = rateLimit({
     error: 'Too many requests',
     message: 'මචං උඹ විනාඩියකට වඩා වැඩි වාර ගණනක් PDF හදන්න ට්‍රයි කරා. කරුණාකර විනාඩියක් ඉඳලා ආයෙත් ට්‍රයි කරන්න! 🛑'
   },
-  app.set('trust proxy', 1); // ඔබේ සර්වර් එක proxy එකක් හරහා ධාවනය වුවහොත්, IP address එක හරි ලෙස ලබා ගැනීමට
+  
   standardHeaders: true, // Rate limit info headers ටික (X-RateLimit-Limit, X-RateLimit-Remaining) රෙස්පොන්ස් එකට එකතු කරනවා
   legacyHeaders: false, // පරණ X-RateLimit-* headers අයින් කරනවා
 });
+app.set('trust proxy', 1); // ඔබේ සර්වර් එක proxy එකක් හරහා ධාවනය වුවහොත්, IP address එක හරි ලෙස ලබා ගැනීමට
 app.use('/api/v1/vault/generate-pdf',limiter);
 
 // Middleware සෙට් කිරීම
