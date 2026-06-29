@@ -7,6 +7,8 @@ import dotenv from 'dotenv';
 import crypto from 'crypto';
 import path from 'path';
 import { fileURLToPath } from 'url';
+//DDOS attack fix karana limiter eka hadanna meka Import කරගන්න
+import rateLimit from 'express-rate-limit';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -16,6 +18,20 @@ dotenv.config();
 
 const app = express();
 const PORT = process.env.PORT || 7860;
+
+// 2. Rate Limiter එක කන්ෆිගර් කරන්න
+const limiter = rateLimit({
+  windowMs: 1 * 60 * 1000, // විනාඩි 1ක කාලයක් (1 minute in milliseconds)
+  max: 5, // ඒ විනාඩිය ඇතුලත එකම IP එකකින් එවිය හැක්කේ උපරිම රික්වෙස්ට් 5ක් පමණි
+  message: {
+    status: 429,
+    error: 'Too many requests',
+    message: 'මචං උඹ විනාඩියකට වඩා වැඩි වාර ගණනක් PDF හදන්න ට්‍රයි කරා. කරුණාකර විනාඩියක් ඉඳලා ආයෙත් ට්‍රයි කරන්න! 🛑'
+  },
+  standardHeaders: true, // Rate limit info headers ටික (X-RateLimit-Limit, X-RateLimit-Remaining) රෙස්පොන්ස් එකට එකතු කරනවා
+  legacyHeaders: false, // පරණ X-RateLimit-* headers අයින් කරනවා
+});
+app.use('/api/v1/vault/generate-pdf',limiter);
 
 // Middleware සෙට් කිරීම
 app.use(cors());
@@ -78,8 +94,8 @@ app.post('/api/v1/vault/generate-pdf', async (req, res) => {
         headless: 'new',
         // 🚨IMPORTANT : If you run this on local host remember to change this executable to commented path
 
-        //executablePath: 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
-        executablePath: process.env.PUPPETEER_EXECUTABLE_PATH || '/usr/bin/chromium',
+        executablePath: 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
+        //executablePath: process.env.PUPPETEER_EXECUTABLE_PATH || '/usr/bin/chromium',
         args: [
           '--no-sandbox',
           '--disable-setuid-sandbox',
