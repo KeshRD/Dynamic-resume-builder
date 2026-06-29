@@ -1,4 +1,4 @@
-FROM docker.io/library/node:18-slim
+FROM docker.io/library/node:22-slim
 
 # 1. Linux වලට chromium සහ අනෙකුත් tools දාගන්නවා (මෙතනට chromium එකතු කරලා තියෙන්නේ)
 RUN apt-get update && apt-get install -y \
