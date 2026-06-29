@@ -1,0 +1,44 @@
+name: Sync to Hugging Face Spaces
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  # 1. උඹ ලියපු පට්ට CI (Integration & Testing) පියවර
+  test-and-validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js environment
+        uses: actions/setup-node@v4
+        with:
+          node-version: '18' # අපේ Dockerfile එකේ දාපු වර්ෂන් එකටම සමාන කරා මචං
+
+      - name: Install Dependencies
+        # ⚠️ GitHub එකට කියනවා backend ෆෝල්ඩරය ඇතුලට ගිහින් npm install කරන්න කියලා..mekedi hitha hoda github ape index.js ge syntax errors thoyen balanna eka athuledi illana express,puppeteer libery ganna eyalage vm computer ekak  athule npm install karalama balnawa
+        working-directory: ./backend
+        run: npm install
+
+      - name: Run CI Syntax Check (කෝඩ් එකේ වැරදි සෙවීම)
+        # ⚠️ backend ෆෝල්ඩරය ඇතුලට ගිහින් index.js එක චෙක් කරන්න කියනවා
+        working-directory: ./backend
+        run: node --check index.js 
+
+  # 2. ටෙස්ට් එක පාස් වුණොත් විතරක් ඩිප්ලෝයි වෙන CD පියවර
+  sync-to-hub:
+    needs: test-and-validate # ටෙස්ට් එක සක්සස් නම් විතරයි මේක දුවන්නේ
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          lfs: true
+
+      - name: Push to hub
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        # උඹ ලියපු inline url push ක්‍රමය පට්ට, ඒක එහෙම්මම තිබ්බා (Space name එක නිවැරදි නම් විතරක්)
+        run: git push --force https://keshanaroshaka:$HF_TOKEN@huggingface.co/spaces/keshanaroshaka/Dynamic-resume-builder main
