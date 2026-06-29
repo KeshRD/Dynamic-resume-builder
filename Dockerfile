@@ -1,7 +1,8 @@
-FROM node:18-slim
+FROM docker.io/library/node:18-slim
 
-# Puppeteer එකට Linux ඇතුලේ Chrome දුවවන්න ඕන කරන සියලුම Libraries ඉන්ස්ටෝල් කිරීම
+# 1. Linux වලට chromium සහ අනෙකුත් tools දාගන්නවා (මෙතනට chromium එකතු කරලා තියෙන්නේ)
 RUN apt-get update && apt-get install -y \
+    chromium \
     wget \
     gnupg \
     ca-certificates \
@@ -43,25 +44,22 @@ RUN apt-get update && apt-get install -y \
     --no-install-recommends \
     && rm -rf /var/lib/apt/lists/*
 
-# ⚠️ Permission Issues අයින් කරන්න Puppeteer Cache එක ඇප් ෆෝල්ඩරය ඇතුලටම සෙට් කිරීම
-ENV PUPPETEER_CACHE_DIR=/app/.puppeteer_cache
+# 2. ⚠️ මාරම වැදගත් කෑල්ල: Puppeteer එකට බ්‍රව්සර් බාන්න එපා කියනවා
+ENV PUPPETEER_SKIP_CHROMIUM_DOWNLOAD=true
+ENV PUPPETEER_SKIP_DOWNLOAD=true
+ENV PUPPETEER_EXECUTABLE_PATH=/usr/bin/chromium
 
 WORKDIR /app
 
-# Package ෆයිල්ස් කොපි කිරීම
+# 3. Backend dependencies දානවා (දැන් මේක සිරාවටම වැඩ කරනවා)
 COPY backend/package*.json ./backend/
-
-# Dependencies ඉන්ස්ටෝල් කිරීම
 WORKDIR /app/backend
 RUN npm install
 
-# මුළු ප්‍රොජෙක්ට් එකම Container එක ඇතුලට කොපි කිරීම
 WORKDIR /app
 COPY backend/ ./backend/
 COPY frontend/ ./frontend/
 
-# Hugging Face එක ඉල්ලන 7860 පෝට් එක දීම
 EXPOSE 7860
 
-WORKDIR /app/backend
-CMD ["node", "index.js"]
+CMD ["node", "backend/index.js"]
