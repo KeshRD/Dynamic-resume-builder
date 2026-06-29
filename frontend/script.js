@@ -13,7 +13,7 @@ const statusText = document.getElementById('statusText');
 const downloadLink = document.getElementById('downloadLink');
 
 // Backend URL එක (Local හින්දා localhost:7860)
-const BACKEND_URL = 'http://localhost:7860/api/v1/vault/generate-pdf';
+const BACKEND_URL = '/api/v1/vault/generate-pdf';
 
 // 2. යූසර් Inputs පුරවද්දී, ඒ දත්ත වලින් ලස්සන Markdown එකක් හදන Function එක
 function updateMarkdownPreview() {
