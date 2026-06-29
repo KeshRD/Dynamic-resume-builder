@@ -5,6 +5,11 @@ import puppeteer from 'puppeteer';
 import { createClient } from '@supabase/supabase-js';
 import dotenv from 'dotenv';
 import crypto from 'crypto';
+import path from 'path';
+import { fileURLToPath } from 'url';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 
 // .env ෆයිල් එක කියවන්න
 dotenv.config();
@@ -14,7 +19,8 @@ const PORT = process.env.PORT || 7860;
 
 // Middleware සෙට් කිරීම
 app.use(cors());
-app.use(express.json());
+// සර්වර් එකට කියනවා frontend ෆෝල්ඩරේ තියෙන static ෆයිල්ස් බ්‍රවුසර් එකට පෙන්වන්න කියලා
+app.use(express.static(path.join(__dirname, '../frontend')));
 
 // Supabase Client එක Initialize කිරීම
 const supabase = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_KEY);
