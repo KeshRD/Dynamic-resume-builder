@@ -20,6 +20,7 @@ const PORT = process.env.PORT || 7860;
 // Middleware සෙට් කිරීම
 app.use(cors());
 // සර්වර් එකට කියනවා frontend ෆෝල්ඩරේ තියෙන static ෆයිල්ස් බ්‍රවුසර් එකට පෙන්වන්න කියලා
+app.use(express.json());
 app.use(express.static(path.join(__dirname, '../frontend')));
 
 // Supabase Client එක Initialize කිරීම
