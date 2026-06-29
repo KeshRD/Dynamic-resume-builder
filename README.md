@@ -98,7 +98,7 @@ Create a `.env` file inside the `backend/` directory. Defaults to port `7860` if
 ```env
 PORT=7860
 ```
-**4. Change the executable chrome path from linux to local windows path
+**4. Change the executable chrome path from linux to local windows path**
     ```see line79 
     in index.js
 ```
