@@ -71,23 +71,14 @@ app.post('/api/v1/vault/generate-pdf', async (req, res) => {
     const rawHtml = await marked.parse(markdownContent);
     const completeHtmlPage = `<!DOCTYPE html><html><head><meta charset="utf-8">${resumeStyles}</head><body>${rawHtml}</body></html>`;
 
-    // 2. Puppeteer (Headless Chrome) පණගන්වන්න
-    // Hugging Face/Docker පරිසරයට ගැලපෙන විදිහට arguments ටික සෙට් කරලා තියෙන්නේ
-    // browser = await puppeteer.launch({
-    //   headless: 'new',
-    //   executablePath: 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe', // Windows Chrome path, adjust if needed
-    //   args: [
-    //     '--no-sandbox',
-    //     '--disable-setuid-sandbox',
-    //     '--disable-dev-shm-usage',
-    //     '--disable-gpu'
-    //   ]
-    // });
+    
 
 
     browser = await puppeteer.launch({
         headless: 'new',
-        // Docker ඇතුලේ තියෙන Linux Chromium බ්‍රව්සර් එකේ path එක මෙතනට දෙනවා
+        // IMPORTANT : If you run this on local host remember to change this to commneted path
+
+        //executablePath: 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
         executablePath: process.env.PUPPETEER_EXECUTABLE_PATH || '/usr/bin/chromium',
         args: [
           '--no-sandbox',
