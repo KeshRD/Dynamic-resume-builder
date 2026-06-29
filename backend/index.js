@@ -76,7 +76,7 @@ app.post('/api/v1/vault/generate-pdf', async (req, res) => {
 
     browser = await puppeteer.launch({
         headless: 'new',
-        // IMPORTANT : If you run this on local host remember to change this to commneted path
+        // 🚨IMPORTANT : If you run this on local host remember to change this executable to commented path
 
         //executablePath: 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
         executablePath: process.env.PUPPETEER_EXECUTABLE_PATH || '/usr/bin/chromium',
