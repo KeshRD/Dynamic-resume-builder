@@ -41,6 +41,12 @@ const pdfDurationHistogram = new client.Histogram({
 });
 
 
+// 💡 Custom Metric 3: PDF හැදෙද්දී වෙන එරර් ගණන් කරන්න (Errors Signal)
+const pdfGenerationErrorsCounter = new client.Counter({
+  name: 'pdf_generation_errors_total',
+  help: 'PDF ජෙනරේට් වෙද්දී සිදුවූ මුළු එරර් ගණන'
+});
+
 
 
 
@@ -200,6 +206,7 @@ app.post('/api/v1/vault/generate-pdf', async (req, res) => {
 
   } catch (error) {
     endTimer();
+    pdfGenerationErrorsCounter.inc();
     console.error("Internal Server Crash Error:", error);
     
     // වැරදීමක් වුණොත් බ්‍රවුසර් එක ක්‍රෑෂ් නොවී වහන්න
