@@ -41,4 +41,13 @@ jobs:
         env:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
         # උඹ ලියපු inline url push ක්‍රමය පට්ට, ඒක එහෙම්මම තිබ්බා (Space name එක නිවැරදි නම් විතරක්)
-        run: git push --force https://keshanaroshaka:$HF_TOKEN@huggingface.co/spaces/keshanaroshaka/Dynamic-resume-builder main
+        run: |
+          # Push කරන්න කලින් Image ෆෝල්ඩරය Git ඉතිහාසයෙන් තාවකාලිකව ඉවත් කරනවා
+          git rm -r --cached .github/docs/screenshots/ || true
+          
+          # වෙනස්කම් local පිටපතට Commit කරනවා (Hugging Face එකට විතරක් යන්න)
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Exclude screenshots for Hugging Face" || true
+          
+          git push --force https://keshanaroshaka:$HF_TOKEN@huggingface.co/spaces/keshanaroshaka/Dynamic-resume-builder main
