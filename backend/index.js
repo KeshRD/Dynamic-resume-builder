@@ -9,7 +9,9 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 //DDOS attack fix karana limiter eka hadanna meka Import කරගන්න
 import rateLimit from 'express-rate-limit';
+
 import client from 'prom-client'; //for prometheus metrics
+const register = client.register; // <-- මේ කෑල්ල අනිවාර්යයෙන්ම තියෙන්න ඕනේ මචං!
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -242,7 +244,7 @@ app.get('/metrics', async (req, res) => {
             res.set('Content-Type', register.contentType);
             res.end(await register.metrics());
         } catch (err) {
-            res.status(500).end(err);
+            res.status(500).send(err.message);
         }
     } else {
         // 4. දත්ත වැරදි නම් බ්ලොක් කරනවා
