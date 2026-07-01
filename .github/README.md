@@ -10,7 +10,7 @@
 
 <br/><br/>
 
-# 🔐 Vault Engine Service
+# 🔐 Dynamic Resume Builder
 
 **A high-performance, production-ready Node.js microservice for converting Markdown into polished PDF documents — featuring built-in telemetry, secure metrics endpoints, and live observability dashboards.**
 
