@@ -5,20 +5,28 @@
 <img src="https://img.shields.io/badge/Express.js-4.x-000000?style=for-the-badge&logo=express&logoColor=white" alt="Express.js"/>
 <img src="https://img.shields.io/badge/Puppeteer-Headless%20Chrome-40B5A4?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Puppeteer"/>
 <img src="https://img.shields.io/badge/Docker-Ready-2496ED?style=for-the-badge&logo=docker&logoColor=white" alt="Docker"/>
-<img src="https://img.shields.io/badge/Hugging%20Face-Deployed-FFD21E?style=for-the-badge&logo=huggingface&logoColor=black" alt="Hugging Face"/>
-<img src="https://img.shields.io/badge/License-MIT-green?style=for-the-badge" alt="MIT License"/>
+<img src="https://img.shields.io/badge/Prometheus-Monitored-E6522C?style=for-the-badge&logo=prometheus&logoColor=white" alt="Prometheus"/>
+<img src="https://img.shields.io/badge/Grafana-Cloud-F46800?style=for-the-badge&logo=grafana&logoColor=white" alt="Grafana"/>
 
 <br/><br/>
 
 # 🔐 Vault Engine Service
 
-**A high-performance Node.js microservice for converting Markdown into polished, production-grade PDF documents.**
+**A high-performance, production-ready Node.js microservice for converting Markdown into polished PDF documents — featuring built-in telemetry, secure metrics endpoints, and live observability dashboards.**
 
 *Built with Express & Puppeteer — optimized for Docker and Hugging Face Spaces deployment.*
 
 <br/>
 
-[Features](#-features) · [Tech Stack](#️-tech-stack) · [Getting Started](#-getting-started) · [API Reference](#-api-reference) · [Docker & Deployment](#-docker--deployment) · [Contributing](#-contributing)
+[Features](#-features) · [Tech Stack](#️-tech-stack) · [Getting Started](#-getting-started) · [API Reference](#-api-reference) · [Observability & Monitoring](#-observability--monitoring) · [Docker & Deployment](#-docker--deployment)
+
+<br/>
+
+<!--
+  📸 SCREENSHOT — App UI (top-level preview)
+  Recommended: full-width hero screenshot, ~1200px wide, PNG/WebP
+-->
+<img src="./docs/screenshots/app-ui-preview.png" alt="Vault Engine Service — Application UI" width="850"/>
 
 </div>
 
@@ -26,9 +34,9 @@
 
 ## 📖 Overview
 
-Vault Engine Service is a lightweight, RESTful microservice that exposes a clean API for transforming GitHub-Flavored Markdown into beautifully rendered PDF documents. Whether you're generating resumes, reports, or documentation on the fly, Vault Engine handles the heavy lifting — from rendering to PDF export — in a single API call.
+**Vault Engine Service** is a lightweight, RESTful microservice that exposes a clean API for transforming GitHub-Flavored Markdown into beautifully rendered PDF documents. Perfect for generating resumes or documentation on the fly, it handles heavy headless-browser workflows efficiently and predictably.
 
-It ships as a fully containerized application, making it trivially deployable to any Docker-compatible environment, including Hugging Face Spaces.
+This version integrates enterprise-grade monitoring — capturing system metrics securely via Prometheus telemetry and forwarding them to Grafana Cloud with real-time incident alerting, so you always know the state of your service in production.
 
 ---
 
@@ -36,22 +44,25 @@ It ships as a fully containerized application, making it trivially deployable to
 
 | Feature | Description |
 |---|---|
-| 📄 **Markdown → PDF** | Full GitHub-Flavored Markdown (GFM) rendering via headless Chromium |
-| ⚡ **RESTful API** | Clean, versioned endpoint designed for easy frontend integration |
-| 🐳 **Dockerized** | One-command build and deploy with a fully configured Dockerfile |
-| 🌐 **CORS Enabled** | Pre-configured for cross-origin requests out of the box |
-| 🛡️ **Production Ready** | Robust JSON middleware, error handling, and optimized Chromium flags |
-| ☁️ **Cloud Optimized** | Tuned specifically for Hugging Face Spaces and serverless environments |
+| 📄 **Markdown → PDF** | Full GitHub-Flavored Markdown (GFM) rendering via headless Chromium. |
+| 🛡️ **Secure Telemetry** | Production metrics endpoints hidden behind a secure HTTP Basic Authentication layer. |
+| 📊 **Live Monitoring** | Custom Prometheus instrumentation tracking generation count and API latency. |
+| 🚨 **Email Alerting** | Automated failure alerts routed instantly via Grafana Cloud to an administrative mailbox. |
+| 🐳 **Dockerized** | One-command build and deploy with a fully optimized, cache-friendly multi-stage Dockerfile. |
+| ☁️ **Anti-Sleep Optimization** | Continuous scrape intervals keep the Hugging Face Space runtime hot and active. |
 
 ---
 
 ## 🛠️ Tech Stack
 
-- **Runtime:** [Node.js](https://nodejs.org/) v18+
-- **Framework:** [Express.js](https://expressjs.com/)
-- **PDF Engine:** [Puppeteer](https://pptr.dev/) (Headless Chromium)
-- **Containerization:** [Docker](https://www.docker.com/)
-- **Deployment:** [Hugging Face Spaces](https://huggingface.co/spaces)
+| Layer | Technology |
+|---|---|
+| **Runtime** | Node.js v18+ |
+| **Framework** | Express.js |
+| **PDF Engine** | Puppeteer (Headless Chromium) |
+| **Monitoring & Telemetry** | Prometheus (`prom-client`) & Grafana Cloud |
+| **Containerization** | Docker |
+| **Deployment Platform** | Hugging Face Spaces (Docker SDK) |
 
 ---
 
@@ -59,50 +70,43 @@ It ships as a fully containerized application, making it trivially deployable to
 
 ### Prerequisites
 
-Ensure the following are installed on your machine:
+Ensure you have the following installed locally:
 
-- [Node.js](https://nodejs.org/) `v18` or higher
-- [npm](https://www.npmjs.com/) `v9` or higher
-- [Docker](https://www.docker.com/) *(for containerized deployment)*
-
----
+- Node.js `v18` or higher
+- npm `v9` or higher
+- Docker *(for running containerized builds)*
 
 ### Local Setup
 
 **1. Clone the repository**
-
 ```bash
-git clone https://github.com/YOUR_USERNAME/YOUR_REPO_NAME.git
+git clone https://github.com/KeshRD/YOUR_REPO_NAME.git
 cd YOUR_REPO_NAME
 ```
 
 **2. Install dependencies**
-
 ```bash
 cd backend
 npm install
 ```
 
-**3. Configure environment variables** *(optional)*
+**3. Configure environment variables**
 
-Create a `.env` file inside the `backend/` directory. Defaults to port `7860` if omitted.
-
+Create a `.env` file inside the `backend/` directory:
 ```env
 PORT=7860
+METRICS_USER=keshana
+METRICS_PASS=your_secure_password_here
 ```
-**4. Change the executable chrome path from linux to local windows path**
-    ```see line79 
-    in index.js
-```
+
+**4. Adjust the Chrome executable path**
+
+> ⚠️ **Note:** For local Windows testing, update the Chrome executable binary path configured at **line 79** in `index.js` to point to your local browser installation before launching.
 
 **5. Start the development server**
-
 ```bash
 npm start
 ```
-
-You should see the following output in your terminal:
-
 ```
 🚀 Vault Engine Service successfully bound and listening on http://localhost:7860
 ```
@@ -111,143 +115,120 @@ You should see the following output in your terminal:
 
 ## 📡 API Reference
 
-### Generate PDF
+### 1. Generate PDF Document
 
-Converts a Markdown string into a downloadable PDF document.
+Converts raw Markdown payloads into downloadable, binary PDF stream attachments.
 
 ```
 POST /api/v1/vault/generate-pdf
 ```
 
-**Headers**
+**Headers:** `Content-Type: application/json`
 
-| Key | Value |
-|---|---|
-| `Content-Type` | `application/json` |
-
-**Request Body**
-
+**Request Body:**
 ```json
 {
-  "markdownContent": "# My Awesome Resume\n\nThis is a dynamically generated PDF from Markdown!"
+  "markdownContent": "# My Resume\n\nGenerated via **Vault Engine** microservice!"
 }
 ```
 
-| Field | Type | Required | Description |
-|---|---|---|---|
-| `markdownContent` | `string` | ✅ Yes | Valid Markdown string (supports GFM) |
+**Responses:**
 
-**Responses**
+| Status | Meaning |
+|---|---|
+| `200 OK` | Returns the generated PDF as a binary `application/pdf` stream. |
+| `400 Bad Request` | Payload is missing the mandatory `markdownContent` property. |
+| `500 Internal Server Error` | Puppeteer browser orchestration initialization failure. |
 
-| Status | Content-Type | Description |
+### 2. Prometheus Metrics Telemetry
+
+Exposes standard application runtime variables and business metrics.
+
+```
+GET /metrics
+```
+
+**Headers:** `Authorization: Basic <base64_credentials>`
+
+**Access Control:** Protected via HTTP Basic Authentication. Requires a valid administrative username/password pair matched against the configured environment parameters.
+
+---
+
+## 📊 Observability & Monitoring
+
+The system exposes application-specific state vectors, scraped continuously by a connected Grafana agent.
+
+### Exposed Operational Metrics
+
+| Metric | Type | Description |
 |---|---|---|
-| `200 OK` | `application/pdf` | PDF returned as a binary stream |
-| `400 Bad Request` | `application/json` | Missing or invalid `markdownContent` |
-| `500 Internal Server Error` | `application/json` | Puppeteer or rendering failure |
+| `total_pdf_generated_count` | Counter | Monotonically increasing count of aggregate PDF generation completions. |
+| `pdf_generation_duration_seconds_sum` | Summary | Runtime layout / computational processing latency. |
 
-**Example — cURL**
+### Grafana Cloud Integration & Alerting
 
-```bash
-curl -X POST http://localhost:7860/api/v1/vault/generate-pdf \
-  -H "Content-Type: application/json" \
-  -d '{"markdownContent": "# Hello World\n\nGenerated by **Vault Engine**!"}' \
-  --output output.pdf
-```
+- **Scrape Pipeline** — Configured via Grafana Cloud Connections, leveraging authenticated endpoint scrapers polling the app at designated intervals.
+- **Dashboard Panes** — Interactive metrics visualizations showing current conversion velocity, load charts, and operational stability.
+- **Emergency Infrastructure Alerts** — Pre-configured critical incident conditions tracking application state (`up == 0`). If downstream target hosts remain unavailable across consecutive polling cycles, active notifications trigger instantly to administrators at `alphadew321@gmail.com`.
 
-**Example — JavaScript (Fetch)**
+<br/>
 
-```javascript
-const response = await fetch('http://localhost:7860/api/v1/vault/generate-pdf', {
-  method: 'POST',
-  headers: { 'Content-Type': 'application/json' },
-  body: JSON.stringify({ markdownContent: '# My Doc\n\nHello from Vault Engine!' }),
-});
+<!--
+  📸 SCREENSHOT — Grafana Dashboard Overview
+  Recommended: dashboard panel view, ~1000px wide, PNG/WebP
+-->
+<div align="center">
+<img src="./docs/screenshots/grafana-dashboard.png" alt="Grafana Cloud Dashboard — Live Metrics" width="800"/>
+<p><em>Live conversion velocity and latency panels in Grafana Cloud</em></p>
+</div>
 
-const blob = await response.blob();
-const url = URL.createObjectURL(blob);
-window.open(url); // Opens the PDF in a new tab
-```
+<br/>
+
+<!--
+  📸 SCREENSHOT — Grafana Alerting / Incident View
+  Recommended: alert rule or notification view, ~1000px wide, PNG/WebP
+-->
+<div align="center">
+<img src="./docs/screenshots/grafana-alerting.png" alt="Grafana Cloud Alerting — Incident Notifications" width="800"/>
+<p><em>Real-time incident alerting configuration and notification history</em></p>
+</div>
 
 ---
 
 ## 🐳 Docker & Deployment
 
-The project ships with a fully optimized `Dockerfile` that installs all Puppeteer/Chromium system dependencies, ensuring consistent behaviour across local and cloud environments.
+The repository includes a robust Dockerfile that performs clean system resource management to correctly spin up Chrome assets inside sandboxed Linux environments.
 
 ### Run with Docker (Local)
 
 ```bash
-# Build the image
+# Build the container image
 docker build -t vault-engine .
 
-# Run the container
-docker run -p 7860:7860 vault-engine
+# Launch a locally bound container instance
+docker run -p 7860:7860 \
+  -e METRICS_USER="keshana" \
+  -e METRICS_PASS="securepass123" \
+  vault-engine
 ```
 
-The service will be available at `http://localhost:7860`.
+The service will be available locally at **http://localhost:7860**.
 
----
+### Deploying to Hugging Face Spaces
 
-### Deploy to Hugging Face Spaces
-
-Vault Engine is specifically optimized for Hugging Face Spaces' Docker runtime.
-
-1. [Create a new Space](https://huggingface.co/new-space) on Hugging Face
-2. Select **Docker** as the SDK and choose the **Blank** template
-3. Add the Hugging Face remote to your local repository:
+1. Spin up a new blank **Docker SDK** Space on Hugging Face.
+2. Inject the required variables (`METRICS_USER`, `METRICS_PASS`) safely via **Settings → Variables and Secrets**.
+3. Link your remote and push:
 
 ```bash
 git remote add space https://huggingface.co/spaces/YOUR_USERNAME/YOUR_SPACE_NAME
 git push space main
 ```
 
-4. Hugging Face will automatically detect the `Dockerfile`, install all Chromium dependencies, and launch your service — no additional configuration required.
-
-> **Note:** The default port `7860` is used as it is the standard exposed port for Hugging Face Docker Spaces.
-
----
-
-## 📁 Project Structure
-
-```
-vault-engine/
-├── backend/
-│   ├── src/
-│   │   ├── routes/         # API route definitions
-│   │   └── services/       # PDF generation logic (Puppeteer)
-│   ├── .env                # Environment variables (local only, not committed)
-│   ├── package.json
-│   └── server.js           # Entry point
-├── Dockerfile
-├── .dockerignore
-├── .gitignore
-└── README.md
-```
-
----
-
-## 🤝 Contributing
-
-Contributions, bug reports, and feature requests are welcome!
-
-1. Fork the repository
-2. Create a new branch: `git checkout -b feature/your-feature-name`
-3. Commit your changes: `git commit -m 'feat: add some feature'`
-4. Push to your branch: `git push origin feature/your-feature-name`
-5. Open a Pull Request
-
-Please check the [open issues](https://github.com/YOUR_USERNAME/YOUR_REPO_NAME/issues) before submitting a new one.
-
----
-
-## 📝 License
-
-This project is licensed under the [MIT License](https://opensource.org/licenses/MIT). See the `LICENSE` file for details.
-
 ---
 
 <div align="center">
 
-Made with ☕ and Node.js &nbsp;·&nbsp; by [KeshRD](https://github.com/KeshRD)
+Made with ☕ and Node.js · by **KeshRD**
 
 </div>
