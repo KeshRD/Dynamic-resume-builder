@@ -23,6 +23,9 @@ const PORT = process.env.PORT || 7860;
 
 
 //////////////////////////For prometheus metrices////////////////////////////////////////////
+
+
+
 // ඩිෆෝල්ට් සිස්ටම් මෙට්‍රික්ස් (CPU, RAM භාවිතය, Event Loop lag) කලෙක්ට් කරන්න පටන් ගන්නවා
 const collectDefaultMetrics = client.collectDefaultMetrics;
 collectDefaultMetrics({ register: client.register });
