@@ -1,0 +1,8 @@
+global:
+  scrape_interval: 5s # හැම තත්පර 5කටම වතාවක් අපේ ඇප් එකෙන් දත්ත ගන්න කියනවා
+
+scrape_configs:
+  - job_name: 'resume-builder-backend'
+    metrics_path: '/metrics'
+    static_configs:
+      - targets: ['host.docker.internal:7860'] # ⚠️ උඹේ ලෝකල් Node.js ඇප් එක දුවන Port එක මෙතනට දාන්න (උදා: 7860 හෝ 5000)
