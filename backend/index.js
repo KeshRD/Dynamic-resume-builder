@@ -9,6 +9,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 //DDOS attack fix karana limiter eka hadanna meka Import කරගන්න
 import rateLimit from 'express-rate-limit';
+import client from 'prom-client'; //for prometheus metrics
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -18,6 +19,39 @@ dotenv.config();
 
 const app = express();
 const PORT = process.env.PORT || 7860;
+
+
+
+//////////////////////////For prometheus metrices////////////////////////////////////////////
+
+
+
+// ඩිෆෝල්ට් සිස්ටම් මෙට්‍රික්ස් (CPU, RAM භාවිතය, Event Loop lag) කලෙක්ට් කරන්න පටන් ගන්නවා
+const collectDefaultMetrics = client.collectDefaultMetrics;
+collectDefaultMetrics({ register: client.register });
+
+// 💡 Custom Metric 1: PDF කීයක් හැදුනද කියලා ලයිව් ගණන් කරන්න (Counter)
+const pdfGenerationCounter = new client.Counter({
+  name: 'total_pdf_generated_count',
+  help: 'අපේ ඇප් එකෙන් ජෙනරේට් කරපු මුළු PDF ගණන'
+});
+
+// 💡 Custom Metric 2: PDF එකක් හදන්න සර්වර් එකට කොච්චර වෙලාවක් යනවද කියලා මනින්න (Histogram)
+const pdfDurationHistogram = new client.Histogram({
+  name: 'pdf_generation_duration_seconds',
+  help: 'PDF එකක් ජෙනරේට් වෙන්න ගතවන කාලය තත්පර වලින්',
+  buckets: [1, 3, 5, 10, 15, 20, 30] // තත්පර සීමාවන් (Puppeteer වලට සාමාන්‍යයෙන් වෙලාව යන නිසා)
+});
+
+
+// 💡 Custom Metric 3: PDF හැදෙද්දී වෙන එරර් ගණන් කරන්න (Errors Signal)
+const pdfGenerationErrorsCounter = new client.Counter({
+  name: 'pdf_generation_errors_total',
+  help: 'PDF ජෙනරේට් වෙද්දී සිදුවූ මුළු එරර් ගණන'
+});
+
+
+
 
 // 2. Rate Limiter එක කන්ෆිගර් කරන්න
 const limiter = rateLimit({
@@ -76,6 +110,10 @@ app.get('/', (req, res) => {
 
 // Primary Core Endpoint: PDF Generation & Vault Upload
 app.post('/api/v1/vault/generate-pdf', async (req, res) => {
+
+// 🔥 1. වෙලාව මනින්න පටන් ගන්නවා
+  const endTimer = pdfDurationHistogram.startTimer();
+
   const { markdownContent } = req.body;
 
   if (!markdownContent) {
@@ -96,8 +134,8 @@ app.post('/api/v1/vault/generate-pdf', async (req, res) => {
         headless: 'new',
         // 🚨IMPORTANT : If you run this on local host remember to change this executable to commented path
 
-        //executablePath: 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
-        executablePath: process.env.PUPPETEER_EXECUTABLE_PATH || '/usr/bin/chromium',
+        executablePath: 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
+        //executablePath: process.env.PUPPETEER_EXECUTABLE_PATH || '/usr/bin/chromium',
         args: [
           '--no-sandbox',
           '--disable-setuid-sandbox',
@@ -151,6 +189,12 @@ app.post('/api/v1/vault/generate-pdf', async (req, res) => {
       console.error("Signed URL Generation Error:", signedUrlError);
       return res.status(500).json({ error: "Failed to generate secure snapshot token access.", details: signedUrlError.message });
     }
+        // 🔥 2. PDF එක සාර්ථකව හැදුනොත් Counter එක 1කින් වැඩි කරනවා
+    pdfGenerationCounter.inc(); 
+    
+    // 🔥 3. වෙලාව මැනීම අවසන් කරනවා
+    endTimer();
+
 
     // 6. සාර්ථක ප්‍රතිඵලය යූසර්ට රිටර්න් කරන්න
     return res.status(200).json({
@@ -161,7 +205,11 @@ app.post('/api/v1/vault/generate-pdf', async (req, res) => {
       expiresIn: "15 minutes"
     });
 
+
+
   } catch (error) {
+    endTimer();
+    pdfGenerationErrorsCounter.inc();
     console.error("Internal Server Crash Error:", error);
     
     // වැරදීමක් වුණොත් බ්‍රවුසර් එක ක්‍රෑෂ් නොවී වහන්න
@@ -169,6 +217,13 @@ app.post('/api/v1/vault/generate-pdf', async (req, res) => {
     
     return res.status(500).json({ error: "Critical internal system compile error.", details: error.message });
   }
+});
+
+
+
+app.get('/metrics', async (req, res) => {
+  res.set('Content-Type', client.register.contentType);
+  res.end(await client.register.metrics());
 });
 
 // සර්වර් එක ස්ටාර්ට් කිරීම

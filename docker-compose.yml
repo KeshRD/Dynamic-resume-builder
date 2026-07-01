@@ -1,0 +1,18 @@
+version: '3.8'
+
+services:
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: prometheus_local
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml
+    ports:
+      - "9090:9090" # Prometheus Dashboard එක බලාගන්න පෝර්ට් එක
+
+  grafana:
+    image: grafana/grafana:latest
+    container_name: grafana_local
+    ports:
+      - "3000:3000" # Grafana Dashboard එක බලාගන්න පෝර්ට් එක
+    depends_on:
+      - prometheus
