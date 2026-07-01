@@ -80,8 +80,8 @@ Ensure you have the following installed locally:
 
 **1. Clone the repository**
 ```bash
-git clone https://github.com/KeshRD/YOUR_REPO_NAME.git
-cd YOUR_REPO_NAME
+git clone https://github.com/KeshRD/Dynamic-resume-builder.git
+cd Dynamic-resume-builder
 ```
 
 **2. Install dependencies**
