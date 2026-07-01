@@ -221,10 +221,38 @@ app.post('/api/v1/vault/generate-pdf', async (req, res) => {
 
 
 
+// meken thamai mcn HF ta kiyanne menna me username password grafana eken ewwoth witharak metrices link eka yawanna kiyala raw data tika grafana cloud eke thiyena prometheusta
 app.get('/metrics', async (req, res) => {
-  res.set('Content-Type', client.register.contentType);
-  res.end(await client.register.metrics());
+    const authHeader = req.headers.authorization;
+    
+    // 1. Grafana එකෙන් Auth හෙඩර් එකක් එවලා නැත්නම් 401 Error එකක් යවනවා
+    if (!authHeader) {
+        res.setHeader('WWW-Authenticate', 'Basic realm="Secure Metrics"');
+        return res.status(401).send('Authentication required');
+    }
+
+    // 2. Grafana එකෙන් එවපු Base64 කේතය Username සහ Password වලට කඩා ගැනීම
+    const auth = Buffer.from(authHeader.split(' ')[1], 'base64').toString().split(':');
+    const username = auth[0];
+    const password = auth[1];
+
+    // 3. උඹට කැමති යූසර්නමේ සහ පාස්වර්ඩ් එකක් මෙතනට දාන්න (Grafana එකට දෙන්න ඕනේ මේවා)
+    if (username === 'keshana' && password === 'roro12345678') {
+        try {
+            res.set('Content-Type', register.contentType);
+            res.end(await register.metrics());
+        } catch (err) {
+            res.status(500).end(err);
+        }
+    } else {
+        // 4. දත්ත වැරදි නම් බ්ලොක් කරනවා
+        res.setHeader('WWW-Authenticate', 'Basic realm="Secure Metrics"');
+        return res.status(401).send('Invalid credentials');
+    }
 });
+
+
+
 
 // සර්වර් එක ස්ටාර්ට් කිරීම
 app.listen(PORT, () => {
