@@ -10,6 +10,11 @@ import rateLimit from 'express-rate-limit';
 import client from 'prom-client';
 import swaggerUi from 'swagger-ui-express';
 import swaggerJsdoc from 'swagger-jsdoc';
+import ws from 'ws';
+
+if (!globalThis.WebSocket) {
+  globalThis.WebSocket = ws;
+}
 
 import { renderResumeHtml } from './services/templateService.js';
 import { queueService } from './services/queueService.js';
