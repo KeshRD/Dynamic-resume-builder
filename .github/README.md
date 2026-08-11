@@ -1,42 +1,57 @@
-
 <div align="center">
 
-<img src="https://img.shields.io/badge/Node.js-18%2B-339933?style=for-the-badge&logo=node.js&logoColor=white" alt="Node.js"/>
-<img src="https://img.shields.io/badge/Express.js-4.x-000000?style=for-the-badge&logo=express&logoColor=white" alt="Express.js"/>
+<img src="https://img.shields.io/badge/Node.js-22-339933?style=for-the-badge&logo=node.js&logoColor=white" alt="Node.js"/>
+<img src="https://img.shields.io/badge/Express.js-5.x-000000?style=for-the-badge&logo=express&logoColor=white" alt="Express.js"/>
+<img src="https://img.shields.io/badge/BullMQ-Async%20Queue-DC382D?style=for-the-badge&logo=redis&logoColor=white" alt="BullMQ"/>
+<img src="https://img.shields.io/badge/Swagger-OpenAPI%203.0-85EA2D?style=for-the-badge&logo=swagger&logoColor=black" alt="Swagger"/>
 <img src="https://img.shields.io/badge/Puppeteer-Headless%20Chrome-40B5A4?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Puppeteer"/>
-<img src="https://img.shields.io/badge/Docker-Ready-2496ED?style=for-the-badge&logo=docker&logoColor=white" alt="Docker"/>
 <img src="https://img.shields.io/badge/Prometheus-Monitored-E6522C?style=for-the-badge&logo=prometheus&logoColor=white" alt="Prometheus"/>
 <img src="https://img.shields.io/badge/Grafana-Cloud-F46800?style=for-the-badge&logo=grafana&logoColor=white" alt="Grafana"/>
+<img src="https://img.shields.io/badge/Jest-Unit%20Tests-C21325?style=for-the-badge&logo=jest&logoColor=white" alt="Jest"/>
 
 <br/><br/>
 
-# 🔐 Dynamic Resume Builder
+# 🔒 Enterprise Cloud-Native Resume Vault Microservice
 
-**A high-performance, production-ready Node.js microservice for converting Markdown into polished PDF documents — featuring built-in telemetry, secure metrics endpoints, and live observability dashboards.**
+**An enterprise-grade, asynchronous microservice engine for compiling Markdown resumes into styled print-ready A4 PDFs — featuring a decoupled async task queue, multi-template Handlebars engine, OpenAPI/Swagger docs, Supabase cloud storage, and live Prometheus/Grafana telemetry.**
 
-*Built with Express & Puppeteer — optimized for Docker and Hugging Face Spaces deployment.*
-
-<br/>
-
-[Features](#-features) · [Tech Stack](#️-tech-stack) · [Getting Started](#-getting-started) · [API Reference](#-api-reference) · [Observability & Monitoring](#-observability--monitoring) · [Docker & Deployment](#-docker--deployment)
+*Built with Express, BullMQ, Puppeteer & Handlebars — optimized for Docker, Kubernetes, and Hugging Face Spaces.*
 
 <br/>
 
-<!--
-  📸 SCREENSHOT — App UI (top-level preview)
-  Recommended: full-width hero screenshot, ~1200px wide, PNG/WebP
--->
-<img src="./docs/screenshots/app-ui-preview.png" alt="Vault Engine Service — Application UI" width="850"/>
+[Features](#-features) · [Architecture](#-architecture) · [Getting Started](#-getting-started) · [API Reference](#-api-reference) · [Observability](#-observability--monitoring) · [Testing](#-testing)
+
+<br/>
 
 </div>
 
 ---
 
-## 📖 Overview
+## 📖 Architecture Overview
 
-**Vault Engine Service** is a lightweight, RESTful microservice that exposes a clean API for transforming GitHub-Flavored Markdown into beautifully rendered PDF documents. Perfect for generating resumes or documentation on the fly, it handles heavy headless-browser workflows efficiently and predictably.
-
-This version integrates enterprise-grade monitoring — capturing system metrics securely via Prometheus telemetry and forwarding them to Grafana Cloud with real-time incident alerting, so you always know the state of your service in production.
+```
+[ Frontend Client ] 
+       │
+       ▼  (POST /api/v1/vault/generate-pdf)
+[ Express API Gateway ] ──────► [ Interactive Swagger Docs @ /api-docs ]
+       │
+       ├── (Enqueues Job) ──► [ Async Job Queue Engine (BullMQ + Redis / Memory Fallback) ]
+       │                                     │
+       │                                     ▼
+       │                          [ Worker Process (Puppeteer) ]
+       │                                     │
+       │                                     ▼
+       │                          [ Handlebars Multi-Template Compiler ]
+       │                                     │
+       │                                     ▼
+       │                          [ Supabase Cloud Storage Vault ]
+       │                                     │
+       ▼ (GET /api/v1/vault/jobs/:id)        │
+[ Job Status Polling ] ◄─────────────────────┘
+       │
+       ▼
+[ Prometheus Telemetry / Grafana Dashboards ]
+```
 
 ---
 
@@ -44,12 +59,13 @@ This version integrates enterprise-grade monitoring — capturing system metrics
 
 | Feature | Description |
 |---|---|
-| 📄 **Markdown → PDF** | Full GitHub-Flavored Markdown (GFM) rendering via headless Chromium. |
-| 🛡️ **Secure Telemetry** | Production metrics endpoints hidden behind a secure HTTP Basic Authentication layer. |
-| 📊 **Live Monitoring** | Custom Prometheus instrumentation tracking generation count and API latency. |
-| 🚨 **Email Alerting** | Automated failure alerts routed instantly via Grafana Cloud to an administrative mailbox. |
-| 🐳 **Dockerized** | One-command build and deploy with a fully optimized, cache-friendly multi-stage Dockerfile. |
-| ☁️ **Anti-Sleep Optimization** | Continuous scrape intervals keep the Hugging Face Space runtime hot and active. |
+| ⚡ **Async Task Queue** | Decoupled job processing via Redis/BullMQ (with automatic in-memory fallback for single-container setups). |
+| 🎨 **Multi-Template Engine** | Handlebars templates (`executive`, `modern`, `minimalist`) with dynamic metadata injection. |
+| 📑 **OpenAPI / Swagger UI** | Self-documenting interactive API documentation served at `/api-docs`. |
+| 🔒 **Cloud Storage Vault** | PDF snapshots stored in private Supabase Cloud Buckets with 15-minute expiring Signed URLs. |
+| 🛡️ **DDoS Protection** | Express rate-limiting to restrict traffic bursts to 10 requests per minute per IP. |
+| 📊 **Prometheus & Grafana** | Custom telemetry tracking total PDF counts, latency histograms, error counters, and queue depth. |
+| 🧪 **Automated Testing** | Integration test suite powered by Jest & Supertest running automatically in GitHub Actions CI. |
 
 ---
 
@@ -57,12 +73,14 @@ This version integrates enterprise-grade monitoring — capturing system metrics
 
 | Layer | Technology |
 |---|---|
-| **Runtime** | Node.js v18+ |
-| **Framework** | Express.js |
-| **PDF Engine** | Puppeteer (Headless Chromium) |
+| **Runtime & Framework** | Node.js v22 + Express 5.x |
+| **Async Task Queue** | BullMQ & ioredis (Dual-mode fallback) |
+| **Template Engine** | Handlebars & Marked |
+| **PDF Renderer** | Puppeteer (Headless Chromium) |
+| **Cloud Storage** | Supabase Storage Vault (Signed URLs) |
+| **Documentation** | OpenAPI 3.0 & Swagger UI Express |
 | **Monitoring & Telemetry** | Prometheus (`prom-client`) & Grafana Cloud |
-| **Containerization** | Docker |
-| **Deployment Platform** | Hugging Face Spaces (Docker SDK) |
+| **Container & CI/CD** | Docker, Docker Compose & GitHub Actions CI |
 
 ---
 
@@ -70,13 +88,10 @@ This version integrates enterprise-grade monitoring — capturing system metrics
 
 ### Prerequisites
 
-Ensure you have the following installed locally:
-
 - Node.js `v18` or higher
-- npm `v9` or higher
-- Docker *(for running containerized builds)*
+- Docker & Docker Compose *(optional for full monitoring & Redis stack)*
 
-### Local Setup
+### Local Quickstart
 
 **1. Clone the repository**
 ```bash
@@ -84,145 +99,67 @@ git clone https://github.com/KeshRD/Dynamic-resume-builder.git
 cd Dynamic-resume-builder
 ```
 
-**2. Install dependencies**
+**2. Install dependencies & run tests**
 ```bash
 cd backend
 npm install
+npm test
 ```
 
-**3. Configure environment variables**
-
-Create a `.env` file inside the `backend/` directory:
-```env
-PORT=7860
-METRICS_USER=keshana
-METRICS_PASS=your_secure_password_here
-```
-
-**4. Adjust the Chrome executable path**
-
-> ⚠️ **Note:** For local Windows testing, update the Chrome executable binary path configured at **line 79** in `index.js` to point to your local browser installation before launching.
-
-**5. Start the development server**
+**3. Run full Microservices Stack via Docker Compose**
 ```bash
-npm start
+# Starts Node app, Redis queue, Prometheus, and Grafana
+docker-compose up -d
 ```
-```
-🚀 Vault Engine Service successfully bound and listening on http://localhost:7860
-```
+
+Access the services:
+- **Web App**: [http://localhost:7860](http://localhost:7860)
+- **Swagger API Docs**: [http://localhost:7860/api-docs](http://localhost:7860/api-docs)
+- **Prometheus Dashboard**: [http://localhost:9090](http://localhost:9090)
+- **Grafana Dashboard**: [http://localhost:3000](http://localhost:3000)
 
 ---
 
 ## 📡 API Reference
 
-### 1. Generate PDF Document
+### 1. Enqueue PDF Generation Job (`POST /api/v1/vault/generate-pdf`)
+Dispatches compilation job to worker queue.
 
-Converts raw Markdown payloads into downloadable, binary PDF stream attachments.
-
-```
-POST /api/v1/vault/generate-pdf
-```
-
-**Headers:** `Content-Type: application/json`
-
-**Request Body:**
 ```json
 {
-  "markdownContent": "# My Resume\n\nGenerated via **Vault Engine** microservice!"
+  "markdownContent": "# Keshara Roshaka\nSoftware Engineer",
+  "template": "modern",
+  "metadata": {
+    "fullName": "Keshara Roshaka",
+    "title": "Software Engineer",
+    "email": "kesh@example.com",
+    "github": "KeshRD"
+  }
 }
 ```
 
-**Responses:**
-
-| Status | Meaning |
-|---|---|
-| `200 OK` | Returns the generated PDF as a binary `application/pdf` stream. |
-| `400 Bad Request` | Payload is missing the mandatory `markdownContent` property. |
-| `500 Internal Server Error` | Puppeteer browser orchestration initialization failure. |
-
-### 2. Prometheus Metrics Telemetry
-
-Exposes standard application runtime variables and business metrics.
-
-```
-GET /metrics
+**Response (202 Accepted):**
+```json
+{
+  "success": true,
+  "message": "PDF compilation job successfully dispatched to background worker queue.",
+  "jobId": "job_a1b2c3d4e5f6",
+  "status": "queued",
+  "statusUrl": "/api/v1/vault/jobs/job_a1b2c3d4e5f6"
+}
 ```
 
-**Headers:** `Authorization: Basic <base64_credentials>`
-
-**Access Control:** Protected via HTTP Basic Authentication. Requires a valid administrative username/password pair matched against the configured environment parameters.
+### 2. Poll Job Status (`GET /api/v1/vault/jobs/:jobId`)
+Returns status (`queued` | `processing` | `completed` | `failed`) and download URL when finished.
 
 ---
 
-## 📊 Observability & Monitoring
+## 🧪 Testing
 
-The system exposes application-specific state vectors, scraped continuously by a connected Grafana agent.
-
-### Exposed Operational Metrics
-
-| Metric | Type | Description |
-|---|---|---|
-| `total_pdf_generated_count` | Counter | Monotonically increasing count of aggregate PDF generation completions. |
-| `pdf_generation_duration_seconds_sum` | Summary | Runtime layout / computational processing latency. |
-
-### Grafana Cloud Integration & Alerting
-
-- **Scrape Pipeline** — Configured via Grafana Cloud Connections, leveraging authenticated endpoint scrapers polling the app at designated intervals.
-- **Dashboard Panes** — Interactive metrics visualizations showing current conversion velocity, load charts, and operational stability.
-- **Emergency Infrastructure Alerts** — Pre-configured critical incident conditions tracking application state (`up == 0`). If downstream target hosts remain unavailable across consecutive polling cycles, active notifications trigger instantly to administrators at `alphadew321@gmail.com`.
-
-<br/>
-
-<!--
-  📸 SCREENSHOT — Grafana Dashboard Overview
-  Recommended: dashboard panel view, ~1000px wide, PNG/WebP
--->
-<div align="center">
-<img src="./docs/screenshots/grafana-dashboard.png" alt="Grafana Cloud Dashboard — Live Metrics" width="800"/>
-<p><em>Live conversion velocity and latency panels in Grafana Cloud</em></p>
-</div>
-
-<br/>
-
-<!--
-  📸 SCREENSHOT — Grafana Alerting / Incident View
-  Recommended: alert rule or notification view, ~1000px wide, PNG/WebP
--->
-<div align="center">
-<img src="./docs/screenshots/grafana-alerting.png" alt="Grafana Cloud Alerting — Incident Notifications" width="800"/>
-<p><em>Real-time incident alerting configuration and notification history</em></p>
-</div>
-
----
-
-## 🐳 Docker & Deployment
-
-The repository includes a robust Dockerfile that performs clean system resource management to correctly spin up Chrome assets inside sandboxed Linux environments.
-
-### Run with Docker (Local)
-
+Run the automated integration test suite:
 ```bash
-# Build the container image
-docker build -t vault-engine .
-
-# Launch a locally bound container instance
-docker run -p 7860:7860 \
-  -e METRICS_USER="keshana" \
-  -e METRICS_PASS="securepass123" \
-  vault-engine
-```
-
-The service will be available locally at **http://localhost:7860**.
-
-### Deploying to Hugging Face Spaces
-
-1. Spin up a new blank **Docker SDK** Space on Hugging Face.
-2. Inject the required variables (`METRICS_USER`, `METRICS_PASS`) safely via **Settings → Variables and Secrets**.
-3. Link your remote and push:
-
-```bash
-git remote add space https://huggingface.co/spaces/YOUR_USERNAME/YOUR_SPACE_NAME
-git push space main
+cd backend
+npm test
 ```
 
 ---
