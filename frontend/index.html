@@ -3,14 +3,24 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Secure Resume Snapshot Vault</title>
+    <title>Cloud-Native Resume Vault & Microservice</title>
     <script src="https://cdn.tailwindcss.com"></script>
 </head>
 <body class="bg-gray-900 text-gray-100 min-h-screen flex flex-col">
 
-    <header class="bg-gray-800 p-4 shadow-md text-center border-b border-gray-700">
-        <h1 class="text-2xl font-bold text-blue-400">🔒 Secure Resume Snapshot Vault</h1>
-        <p class="text-sm text-gray-400">Enter details, view live markdown preview, and archive securely to Cloud Vault</p>
+    <header class="bg-gray-800 p-4 shadow-md flex flex-col md:flex-row justify-between items-center border-b border-gray-700 gap-2">
+        <div>
+            <h1 class="text-2xl font-bold text-blue-400">🔒 Secure Resume Snapshot Vault Engine</h1>
+            <p class="text-xs text-gray-400">Enterprise Asynchronous Microservice with Handlebars Rendering & Telemetry</p>
+        </div>
+        <div class="flex gap-2">
+            <a href="/api-docs" target="_blank" class="text-xs bg-indigo-600 hover:bg-indigo-700 text-white py-1 px-3 rounded transition font-medium">
+                📑 OpenAPI / Swagger Docs
+            </a>
+            <a href="/metrics" target="_blank" class="text-xs bg-gray-700 hover:bg-gray-600 text-blue-300 py-1 px-3 rounded transition font-medium">
+                📊 Prometheus Metrics
+            </a>
+        </div>
     </header>
 
     <main class="flex-1 flex flex-col md:flex-row p-4 gap-4 overflow-hidden">
@@ -18,6 +28,15 @@
         <section class="w-full md:w-1/2 bg-gray-800 p-4 rounded-lg shadow flex flex-col gap-4 overflow-y-auto">
             <h2 class="text-lg font-semibold text-gray-300 border-b border-gray-700 pb-2">📋 Personal & Professional Details</h2>
             
+            <div>
+                <label class="block text-sm font-medium text-gray-400 mb-1">Select Resume Theme Template</label>
+                <select id="templateSelect" class="w-full bg-gray-700 text-blue-300 font-semibold p-2 rounded border border-gray-600 focus:outline-none focus:border-blue-500">
+                    <option value="executive">👔 Executive Classic (Navy Accent Header)</option>
+                    <option value="modern">🚀 Modern Tech (Gradient Hero Card)</option>
+                    <option value="minimalist">📄 High-Density Minimalist</option>
+                </select>
+            </div>
+
             <div>
                 <label class="block text-sm font-medium text-gray-400 mb-1">Full Name</label>
                 <input type="text" id="fullName" placeholder="e.g. Keshara Roshaka" class="w-full bg-gray-700 p-2 rounded border border-gray-600 focus:outline-none focus:border-blue-500">
@@ -40,21 +59,24 @@
             </div>
 
             <div>
-                <label class="block text-sm font-medium text-gray-400 mb-1">Technical Skills </label>
+                <label class="block text-sm font-medium text-gray-400 mb-1">Technical Skills</label>
                 <input type="text" id="skills" placeholder="Node.js, Docker, Git, Express.js" class="w-full bg-gray-700 p-2 rounded border border-gray-600 focus:outline-none focus:border-blue-500">
             </div>
 
             <div>
-                <label class="block text-sm font-medium text-gray-400 mb-1">Project Description </label>
+                <label class="block text-sm font-medium text-gray-400 mb-1">Featured Projects</label>
                 <textarea id="project" rows="4" placeholder="Built an automated system using Puppeteer and Supabase..." class="w-full bg-gray-700 p-2 rounded border border-gray-600 focus:outline-none focus:border-blue-500"></textarea>
             </div>
 
             <button id="generateBtn" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-4 rounded transition duration-200 mt-2 shadow-lg">
-                🚀 Generate & Vault PDF Snapshot
+                🚀 Dispatch Async Job & Vault PDF
             </button>
 
-            <div id="resultContainer" class="hidden bg-gray-700 p-4 rounded text-center border border-dashed border-blue-500">
-                <p id="statusText" class="text-sm font-medium text-yellow-400 mb-2">Processing compilation...</p>
+            <div id="resultContainer" class="hidden bg-gray-700 p-4 rounded text-center border border-dashed border-blue-500 flex flex-col items-center">
+                <p id="statusText" class="text-sm font-medium text-yellow-400 mb-2">⏳ Job Dispatched to Background Queue...</p>
+                <div id="progressBarContainer" class="w-full bg-gray-900 rounded-full h-2 mb-3">
+                    <div id="progressBar" class="bg-blue-500 h-2 rounded-full transition-all duration-300" style="width: 10%;"></div>
+                </div>
                 <a id="downloadLink" href="#" target="_blank" class="hidden bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-4 rounded text-sm inline-block transition">
                     📥 Download Secure PDF (Expires in 15m)
                 </a>
