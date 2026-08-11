@@ -22,10 +22,9 @@ jobs:
         working-directory: ./backend
         run: npm install
 
-      - name: Run CI Syntax Check (කෝඩ් එකේ වැරදි සෙවීම)
-        # ⚠️ backend ෆෝල්ඩරය ඇතුලට ගිහින් index.js එක චෙක් කරන්න කියනවා
+      - name: Run Automated Integration Test Suite (Jest + Supertest)
         working-directory: ./backend
-        run: node --check index.js 
+        run: npm test 
 
   # 2. ටෙස්ට් එක පාස් වුණොත් විතරක් ඩිප්ලෝයි වෙන CD පියවර
   sync-to-hub:
