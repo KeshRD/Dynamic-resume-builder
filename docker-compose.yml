@@ -1,18 +1,26 @@
 version: '3.8'
 
 services:
+  redis:
+    image: redis:7-alpine
+    container_name: redis_vault_queue
+    ports:
+      - "6379:6379"
+
   prometheus:
     image: prom/prometheus:latest
     container_name: prometheus_local
     volumes:
       - ./prometheus.yml:/etc/prometheus/prometheus.yml
     ports:
-      - "9090:9090" # Prometheus Dashboard එක බලාගන්න පෝර්ට් එක
+      - "9090:9090" # Prometheus Dashboard පෝර්ට් එක
+    depends_on:
+      - redis
 
   grafana:
     image: grafana/grafana:latest
     container_name: grafana_local
     ports:
-      - "3000:3000" # Grafana Dashboard එක බලාගන්න පෝර්ට් එක
+      - "3000:3000" # Grafana Dashboard පෝර්ට් එක
     depends_on:
       - prometheus
