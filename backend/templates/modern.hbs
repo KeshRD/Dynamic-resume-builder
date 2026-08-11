@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <style>
+    body {
+      font-family: 'Segoe UI', Roboto, sans-serif;
+      color: #1f2937;
+      line-height: 1.6;
+      padding: 30px 40px;
+      max-width: 800px;
+      margin: 0 auto;
+      background-color: #ffffff;
+    }
+    .header-card {
+      background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);
+      color: #ffffff;
+      padding: 24px 28px;
+      border-radius: 8px;
+      margin-bottom: 24px;
+    }
+    h1 {
+      font-size: 26px;
+      margin: 0 0 6px 0;
+      font-weight: 700;
+      color: #ffffff;
+    }
+    .subtitle {
+      font-size: 15px;
+      color: #93c5fd;
+      font-weight: 500;
+      margin: 0 0 12px 0;
+    }
+    .contact-bar {
+      font-size: 13px;
+      color: #e0f2fe;
+      display: flex;
+      gap: 16px;
+    }
+    .content {
+      font-size: 14px;
+    }
+    h2 {
+      color: #1e3a8a;
+      font-size: 17px;
+      border-bottom: 2px solid #60a5fa;
+      padding-bottom: 4px;
+      margin-top: 20px;
+      margin-bottom: 10px;
+      text-transform: uppercase;
+    }
+    ul {
+      padding-left: 20px;
+      margin-top: 6px;
+    }
+    li {
+      margin-bottom: 5px;
+    }
+    @media print {
+      body { padding: 0; margin: 0; }
+      .header-card { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    }
+  </style>
+</head>
+<body>
+  <div class="header-card">
+    <h1>{{#if fullName}}{{fullName}}{{else}}Keshara Roshaka{{/if}}</h1>
+    <div class="subtitle">{{#if title}}{{title}}{{else}}Software Engineer{{/if}}</div>
+    <div class="contact-bar">
+      {{#if email}}<span>✉️ {{email}}</span>{{/if}}
+      {{#if github}}<span>🐙 github.com/{{github}}</span>{{/if}}
+    </div>
+  </div>
+
+  <div class="content">
+    {{{htmlContent}}}
+  </div>
+</body>
+</html>
