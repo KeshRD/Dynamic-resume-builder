@@ -13,7 +13,7 @@ services:
     volumes:
       - ./prometheus.yml:/etc/prometheus/prometheus.yml
     ports:
-      - "9090:9090" # Prometheus Dashboard පෝර්ට් එක
+      - "9090:9090" # Prometheus Dashboard port
     depends_on:
       - redis
 
@@ -21,6 +21,6 @@ services:
     image: grafana/grafana:latest
     container_name: grafana_local
     ports:
-      - "3000:3000" # Grafana Dashboard පෝර්ට් එක
+      - "3000:3000" # Grafana Dashboard port
     depends_on:
       - prometheus

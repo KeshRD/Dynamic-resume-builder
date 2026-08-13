@@ -1,6 +1,6 @@
 FROM docker.io/library/node:22-slim
 
-# 1. Linux වලට chromium සහ අනෙකුත් tools දාගන්නවා (මෙතනට chromium එකතු කරලා තියෙන්නේ)
+# 1. to linux put tolls like chromium 
 RUN apt-get update && apt-get install -y \
     chromium \
     wget \
@@ -44,14 +44,14 @@ RUN apt-get update && apt-get install -y \
     --no-install-recommends \
     && rm -rf /var/lib/apt/lists/*
 
-# 2. ⚠️ මාරම වැදගත් කෑල්ල: Puppeteer එකට බ්‍රව්සර් බාන්න එපා කියනවා
+# 2. ⚠️ most important part:say puppeteer dont download browser
 ENV PUPPETEER_SKIP_CHROMIUM_DOWNLOAD=true
 ENV PUPPETEER_SKIP_DOWNLOAD=true
 ENV PUPPETEER_EXECUTABLE_PATH=/usr/bin/chromium
 
 WORKDIR /app
 
-# 3. Backend dependencies දානවා (දැන් මේක සිරාවටම වැඩ කරනවා)
+# 3. put Backend dependencies 
 COPY backend/package*.json ./backend/
 WORKDIR /app/backend
 RUN npm install

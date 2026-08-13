@@ -7,8 +7,7 @@ on:
   workflow_dispatch:
 
 jobs:
-  # 1. උඹ ලියපු පට්ට CI (Integration & Testing) පියවර
-  test-and-validate:
+  # 1.  CI (Integration & Testing) step
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -19,7 +18,7 @@ jobs:
           node-version: '20' # Updated to Node 20 for Supabase WebSocket compatibility
 
       - name: Install Dependencies
-        # ⚠️ GitHub එකට කියනවා backend ෆෝල්ඩරය ඇතුලට ගිහින් npm install කරන්න කියලා..mekedi hitha hoda github ape index.js ge syntax errors thoyen balanna eka athuledi illana express,puppeteer libery ganna eyalage vm computer ekak  athule npm install karalama balnawa
+        # ⚠️ tell github to go to backend folder and install npm
         working-directory: ./backend
         run: npm install
 
@@ -27,9 +26,9 @@ jobs:
         working-directory: ./backend
         run: npm test 
 
-  # 2. ටෙස්ට් එක පාස් වුණොත් විතරක් ඩිප්ලෝයි වෙන CD පියවර
+  # 2. if test is success then only deploy to cd step
   sync-to-hub:
-    needs: test-and-validate # ටෙස්ට් එක සක්සස් නම් විතරයි මේක දුවන්නේ
+    needs: test-and-validate # only if test is success this will run
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -40,18 +39,17 @@ jobs:
       - name: Push to hub
         env:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
-        # උඹ ලියපු inline url push ක්‍රමය පට්ට, ඒක එහෙම්මම තිබ්බා (Space name එක නිවැරදි නම් විතරක්)
- 
+
+        # Use the inline URL push method (your original code)
         run: |
-          # 1. Git පරිශීලකයා සකසමු
+          # 1. Git user config
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           
-          # 2. මුළු Git History එකෙන්ම ඔය පින්තූර දෙක තිබ්බ ලේඛනගතවීම් සම්පූර්ණයෙන්ම අතුගා දමමු (Filter out)
-          # --tree-filter එකෙන් හැම commit එකක්ම පීරලා ඔය ෆයිල් තිබ්බොත් force-remove කරනවා
+          # 2. remove the screenshot files from the git history
           git filter-branch --force --index-filter \
             "git rm --cached --ignore-unmatch .github/docs/screenshots/*.png docs/screenshots/*.png" \
             --prune-empty --tag-name-filter cat -- --all
           
-          # 3. දැන් කිසිම බය නැතුව Hugging Face එකට Force Push කරමු (දැන් History එකේ කිසිම PNG එකක් නැහැ)
+          # 3. push to Hugging Face
           git push --force https://keshanaroshaka:$HF_TOKEN@huggingface.co/spaces/keshanaroshaka/Dynamic-resume-builder main
