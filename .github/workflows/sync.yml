@@ -1,6 +1,5 @@
 name: Sync to Hugging Face Spaces
 
-
 on:
   push:
     branches: [main]
@@ -8,6 +7,7 @@ on:
 
 jobs:
   # 1.  CI (Integration & Testing) step
+   test-and-validate: 
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -40,7 +40,7 @@ jobs:
           env:
             HF_TOKEN: ${{ secrets.HF_TOKEN }}
   # 2. if test is success then only deploy to cd step
-          # Use the inline URL push method (your original code)
+          # Use the inline URL push method ( original code)
           run: |
             # 1. Git user config
             git config user.name "github-actions[bot]"
