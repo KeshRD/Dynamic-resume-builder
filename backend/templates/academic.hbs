@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,400;0,600;0,700;1,400&display=swap');
+
+    body {
+      font-family: 'Crimson Pro', 'Times New Roman', Georgia, serif;
+      color: #111111;
+      line-height: 1.45;
+      font-size: 13.5px;
+      padding: 20px 30px;
+      max-width: 800px;
+      margin: 0 auto;
+      background-color: #ffffff;
+    }
+    .top-date {
+      text-align: right;
+      font-style: italic;
+      font-size: 11px;
+      color: #555555;
+      margin-bottom: -5px;
+    }
+    .header {
+      text-align: center;
+      margin-bottom: 16px;
+    }
+    h1 {
+      font-size: 28px;
+      font-weight: 700;
+      margin: 0 0 4px 0;
+      color: #000000;
+      letter-spacing: 0.5px;
+    }
+    .contact-bar {
+      font-size: 12.5px;
+      color: #222222;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .contact-bar span {
+      display: inline-flex;
+      align-items: center;
+    }
+    h2 {
+      font-size: 17px;
+      font-weight: 700;
+      color: #000000;
+      margin-top: 16px;
+      margin-bottom: 6px;
+      border-bottom: 1px solid #111111;
+      padding-bottom: 2px;
+      text-transform: none;
+    }
+    h3 {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: #111111;
+      margin-top: 10px;
+      margin-bottom: 3px;
+    }
+    p { margin: 0 0 4px 0; }
+    ul {
+      margin: 3px 0 8px 0;
+      padding-left: 18px;
+      list-style-type: circle;
+    }
+    li {
+      margin-bottom: 3px;
+      font-size: 13px;
+    }
+    li strong {
+      font-weight: 600;
+    }
+    hr {
+      border: 0;
+      border-top: 1px solid #e2e8f0;
+      margin: 12px 0;
+    }
+    .footer-text {
+      text-align: center;
+      font-style: italic;
+      font-size: 11px;
+      color: #666666;
+      margin-top: 25px;
+    }
+    @media print {
+      body { padding: 0; margin: 0; }
+      h2, h3 { page-break-after: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <div class="top-date">Last updated in August 2026</div>
+  <div class="header">
+    <h1>{{#if fullName}}{{fullName}}{{else}}Keshana Dewranga{{/if}}</h1>
+    <div class="contact-bar">
+      {{#if location}}<span>📍 {{location}}</span> &bull;{{/if}}
+      {{#if email}}<span>✉ {{email}}</span> &bull;{{/if}}
+      {{#if phone}}<span>📞 {{phone}}</span> &bull;{{/if}}
+      {{#if github}}<span>🔗 github.com/{{github}}</span>{{/if}}
+    </div>
+  </div>
+
+  <div class="content">
+    {{{htmlContent}}}
+  </div>
+
+  <div class="footer-text">
+    {{#if fullName}}{{fullName}}{{else}}Keshana Dewranga{{/if}} – Computer Science & Engineering Resume
+  </div>
+</body>
+</html>
