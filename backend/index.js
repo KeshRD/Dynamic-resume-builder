@@ -1,3 +1,4 @@
+import fs from 'fs';
 import express from 'express';
 import cors from 'cors';
 import puppeteer from 'puppeteer';
@@ -14,6 +15,37 @@ import ws from 'ws';
 
 if (!globalThis.WebSocket) {
   globalThis.WebSocket = ws;
+}
+
+/**
+ * Auto-detect Puppeteer Chromium/Chrome executable path across Linux & Windows environments.
+ */
+function getPuppeteerExecutablePath() {
+  if (process.env.PUPPETEER_EXECUTABLE_PATH) {
+    return process.env.PUPPETEER_EXECUTABLE_PATH;
+  }
+  
+  if (fs.existsSync('/usr/bin/chromium')) {
+    return '/usr/bin/chromium';
+  }
+  if (fs.existsSync('/usr/bin/google-chrome')) {
+    return '/usr/bin/google-chrome';
+  }
+
+  const windowsPaths = [
+    'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
+    'C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe',
+    'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe',
+    'C:\\Program Files\\Microsoft\\Edge\\Application\\msedge.exe'
+  ];
+
+  for (const p of windowsPaths) {
+    if (fs.existsSync(p)) {
+      return p;
+    }
+  }
+
+  return undefined;
 }
 
 import { renderResumeHtml } from './services/templateService.js';
@@ -137,16 +169,21 @@ queueService.setProcessor(async (job) => {
     // Render Handlebars HTML Template with styling
     const completeHtmlPage = await renderResumeHtml({ markdownContent, template, metadata });
 
-    browser = await puppeteer.launch({
+    const launchOptions = {
       headless: 'new',
-      executablePath: process.env.PUPPETEER_EXECUTABLE_PATH || '/usr/bin/chromium',
       args: [
         '--no-sandbox',
         '--disable-setuid-sandbox',
         '--disable-dev-shm-usage',
         '--disable-gpu'
       ]
-    });
+    };
+    const execPath = getPuppeteerExecutablePath();
+    if (execPath) {
+      launchOptions.executablePath = execPath;
+    }
+
+    browser = await puppeteer.launch(launchOptions);
 
     const page = await browser.newPage();
     await page.setContent(completeHtmlPage, { waitUntil: 'networkidle0' });
