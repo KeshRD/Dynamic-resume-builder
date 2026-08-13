@@ -14,10 +14,10 @@ const templateCache = new Map();
  * @param {string} templateName - 'executive' | 'modern' | 'minimalist'
  * @returns {handlebars.TemplateDelegate}
  */
-function getCompiledTemplate(templateName = 'executive') {
+function getCompiledTemplate(templateName = 'academic') {
   const normalizedName = templateName.toLowerCase();
-  const validTemplates = ['executive', 'modern', 'minimalist'];
-  const finalName = validTemplates.includes(normalizedName) ? normalizedName : 'executive';
+  const validTemplates = ['academic', 'executive', 'modern', 'minimalist'];
+  const finalName = validTemplates.includes(normalizedName) ? normalizedName : 'academic';
 
   if (templateCache.has(finalName)) {
     return templateCache.get(finalName);
@@ -42,11 +42,11 @@ function getCompiledTemplate(templateName = 'executive') {
  * Render Markdown & metadata into a full HTML page based on selected template.
  * @param {Object} options
  * @param {string} options.markdownContent - The raw markdown text
- * @param {string} [options.template='executive'] - Selected layout template
- * @param {Object} [options.metadata={}] - User metadata (fullName, title, email, github)
+ * @param {string} [options.template='academic'] - Selected layout template
+ * @param {Object} [options.metadata={}] - User metadata (fullName, title, email, github, location, phone)
  * @returns {Promise<string>} Rendered HTML string
  */
-export async function renderResumeHtml({ markdownContent, template = 'executive', metadata = {} }) {
+export async function renderResumeHtml({ markdownContent, template = 'academic', metadata = {} }) {
   const rawHtml = await marked.parse(markdownContent || '');
   const templateFn = getCompiledTemplate(template);
 
@@ -56,5 +56,7 @@ export async function renderResumeHtml({ markdownContent, template = 'executive'
     title: metadata.title,
     email: metadata.email,
     github: metadata.github,
+    location: metadata.location,
+    phone: metadata.phone,
   });
 }
